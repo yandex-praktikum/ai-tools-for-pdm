@@ -1,0 +1,10 @@
+{
+  "name": "boris-walks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Учебный micro-MVP для записи на прогулку с Борисом",
+  "scripts": {
+    "db:init": "node database.js",
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,12 @@
+services:
+  app:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    command: node server.js
+    ports:
+      - "3148:3000"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    environment:
+      NODE_ENV: production

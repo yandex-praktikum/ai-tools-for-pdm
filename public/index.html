@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Кто выгуливает Бориса</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="На главную">
+        <img class="brand-mark" src="boris-avatar.svg" alt="Борис в ошейнике «Псина»">
+        <span>Борис</span>
+      </a>
+      <span class="header-note">Офисный пёс Догяндекса</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Прогулки с заботой</p>
+          <h1 id="page-title">Кто выгуливает<br><em>Бориса?</em></h1>
+        </div>
+        <p class="intro">Выберите удобное время и подарите Борису немного свежего воздуха.</p>
+      </section>
+
+      <section class="booking-section" aria-labelledby="booking-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="booking-heading">Запись на прогулку</h2>
+          </div>
+          <span class="slot-count">5 слотов</span>
+        </div>
+
+        <div class="date-panel">
+          <div class="date-picker">
+            <span class="date-label">Дата прогулки</span>
+            <span class="date-value">
+              <time id="current-date" datetime="{{CURRENT_DATE_ISO}}">{{CURRENT_DATE}}</time>
+            </span>
+          </div>
+          <div class="calendar-control">
+            <button id="calendar-button" type="button" aria-label="Выберите дату прогулки">
+              <svg class="calendar-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+                <path d="M16 3v4M8 3v4M3 10h18"></path>
+                <path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"></path>
+              </svg>
+            </button>
+            <input class="calendar-input" id="walk-date" type="date" value="{{CURRENT_DATE_ISO}}" min="{{CURRENT_DATE_ISO}}" max="{{CURRENT_DATE_ISO}}" aria-label="Выберите дату прогулки">
+          </div>
+        </div>
+
+        <div class="slot-list" aria-label="Слоты прогулок">
+          <button class="slot-button slot-button--free" data-slot="09:00" type="button"><span class="slot-time">09:00</span><span class="slot-status"><i></i>Свободно</span></button>
+          <button class="slot-button slot-button--free" data-slot="11:00" type="button"><span class="slot-time">11:00</span><span class="slot-status"><i></i>Свободно</span></button>
+          <button class="slot-button slot-button--free" data-slot="13:00" type="button"><span class="slot-time">13:00</span><span class="slot-status"><i></i>Свободно</span></button>
+          <button class="slot-button slot-button--free" data-slot="15:00" type="button"><span class="slot-time">15:00</span><span class="slot-status"><i></i>Свободно</span></button>
+          <button class="slot-button slot-button--free" data-slot="17:00" type="button"><span class="slot-time">17:00</span><span class="slot-status"><i></i>Свободно</span></button>
+        </div>
+        <p class="state-hint"><span class="legend-dot legend-dot--free"></span>Свободно <span class="legend-dot legend-dot--busy"></span>Занято</p>
+      </section>
+
+      <section class="feeding-section" aria-labelledby="feeding-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="feeding-heading">Последнее кормление</h2>
+          </div>
+          <div class="feeding-icon" aria-hidden="true">♡</div>
+        </div>
+        <div class="feeding-content">
+          <p class="feeding-name" id="feeding-name">Пока никто не отметил кормление</p>
+          <p class="feeding-time" id="feeding-time">Здесь появятся время и имя сотрудника</p>
+          <form class="feeding-form" id="feeding-form">
+            <label for="feeding-name-input"></label><input id="feeding-name-input" name="employeeName" type="text" placeholder="Ваше ФИО" autocomplete="name" required>
+            <button type="submit">Отметить кормление</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <div class="modal" id="booking-modal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <form class="modal-card" id="booking-form">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="section-label">Запись на прогулку</p>
+        <h2>Кто выгуливает Бориса?</h2>
+        <p class="modal-slot">Слот <strong id="selected-slot"></strong></p>
+        <label class="form-label" for="employee-name">ФИО сотрудника</label>
+        <input id="employee-name" name="employeeName" type="text" placeholder="Например, Анна Тестова" autocomplete="name" required>
+        <p class="form-error" id="booking-error" role="alert"></p>
+        <button class="primary-button" type="submit">Подтвердить запись</button>
+      </form>
+    </div>
+    <script>
+      const dateInput = document.querySelector('#walk-date');
+      const dateLabel = document.querySelector('#current-date');
+      const today = new Date();
+      const moscowParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(today);
+      const moscowDate = Object.fromEntries(moscowParts.map(({ type, value }) => [type, value]));
+      const isoDate = `${moscowDate.year}-${moscowDate.month}-${moscowDate.day}`;
+      const formattedDate = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', year: 'numeric' }).format(today);
+
+      dateInput.value = isoDate;
+      dateLabel.dateTime = isoDate;
+      dateLabel.textContent = formattedDate;
+
+      dateInput.addEventListener('change', () => window.borisApp.loadState(dateInput.value));
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
