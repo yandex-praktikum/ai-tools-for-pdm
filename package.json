@@ -1,0 +1,10 @@
+{
+  "name": "dog-yandex-boris",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Локальная страница прогулок с Борисом",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node --check server.js"
+  }
+}
