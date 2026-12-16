@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кто выгуливает Бориса</title>
+  <style>
+    :root {
+      --bg: #f6f0e6;          /* тёплый кремово-бежевый фон */
+      --text: #2e2823;        /* тёмный тёплый текст */
+      --muted: #685c51;       /* второстепенный текст и метки */
+      --card: #ffffff;        /* свободная карточка */
+      --card-border: #e7ddcf;
+      --booked: #e9e3db;      /* занятая карточка: приглушённый тёплый серый */
+      --booked-border: #dbd2c6;
+      --accent: #d0681f;      /* единственный цветной акцент — кнопка «Записаться» */
+      --accent-hover: #b95a18;
+      --notice-bg: #fbeee1;
+      --notice-border: #efd3b9;
+      --notice-text: #7a4720;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .page { max-width: 1040px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+    h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 0.4rem; }
+    .today { margin: 0 0 2rem; font-size: 1.15rem; color: var(--muted); }
+    .today strong { color: var(--text); font-weight: 600; }
+
+    .slots {
+      list-style: none; margin: 0; padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.25rem;
+    }
+    .slot {
+      display: flex; flex-direction: column; gap: 0.9rem;
+      min-height: 200px;
+      padding: 1.25rem 1.25rem 1.35rem;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(60, 40, 20, 0.05);
+    }
+    .slot.booked { background: var(--booked); border-color: var(--booked-border); box-shadow: none; }
+    .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .slot-time { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.01em; }
+    .slot-label {
+      font-size: 0.85rem; font-weight: 600; color: var(--muted);
+      padding: 0.2rem 0.65rem; border: 1px solid var(--card-border); border-radius: 999px;
+    }
+    .slot.booked .slot-label { border-color: var(--booked-border); }
+    .slot-name { font-size: 1.35rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+
+    .slot form { margin-top: auto; display: flex; flex-direction: column; gap: 0.6rem; }
+    .slot input {
+      font: inherit; width: 100%;
+      padding: 0.6rem 0.8rem;
+      color: var(--text); background: #fff;
+      border: 1px solid #d8cdbf; border-radius: 10px;
+    }
+    .slot input:focus { outline: 2px solid #eab183; outline-offset: 1px; border-color: #e0a06e; }
+    .slot button {
+      font: inherit; font-size: 1.05rem; font-weight: 700; /* ≈19px жирный — крупный текст по WCAG */
+      padding: 0.65rem 1rem;
+      color: #fff; background: var(--accent);
+      border: none; border-radius: 10px;
+      cursor: pointer;
+    }
+    .slot button:hover { background: var(--accent-hover); }
+    .slot button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .slot button:disabled { opacity: 0.6; cursor: default; }
+
+    .notice {
+      padding: 0.6rem 0.8rem; font-size: 0.95rem;
+      color: var(--notice-text); background: var(--notice-bg);
+      border: 1px solid var(--notice-border); border-radius: 10px;
+    }
+    #error { color: var(--notice-text); }
+
+    /* Карточка кормления — вторичная: ниже и уже слотов, мельче шрифт, кнопка без заливки. */
+    .feeding {
+      max-width: 420px;
+      margin-top: 2.75rem;
+      padding: 1rem 1.15rem 1.1rem;
+      font-size: 0.95rem;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      display: flex; flex-direction: column; gap: 0.7rem;
+    }
+    .feeding h2 { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+    .feeding-last { margin: 0; }
+    .feeding-name { font-weight: 600; overflow-wrap: anywhere; }
+    .feeding-empty { color: var(--muted); }
+    .feeding form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .feeding input {
+      font: inherit; flex: 1 1 180px; min-width: 0;
+      padding: 0.5rem 0.7rem;
+      color: var(--text); background: #fff;
+      border: 1px solid #d8cdbf; border-radius: 10px;
+    }
+    .feeding input:focus { outline: 2px solid #eab183; outline-offset: 1px; border-color: #e0a06e; }
+    .feeding button {
+      font: inherit; font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      color: var(--text); background: transparent;
+      border: 1px solid #8f8070; border-radius: 10px;
+      cursor: pointer;
+    }
+    .feeding button:hover { background: rgba(60, 40, 20, 0.05); }
+    .feeding button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .feeding button:disabled { opacity: 0.6; cursor: default; }
+
+    @media (max-width: 600px) {
+      .feeding { max-width: none; margin-top: 2rem; }
+      .page { padding: 1.5rem 1rem 2rem; }
+      h1 { font-size: 1.7rem; }
+      .slots { grid-template-columns: 1fr; gap: 1rem; }
+      .slot { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Кто выгуливает Бориса</h1>
+    <p class="today">Сегодня: <strong id="date">…</strong></p>
+    <ul class="slots" id="slots"></ul>
+    <p id="error" hidden></p>
+
+    <section class="feeding" aria-labelledby="feeding-title">
+      <h2 id="feeding-title">Последнее кормление</h2>
+      <p class="feeding-last" id="feeding-last">…</p>
+      <form id="feeding-form">
+        <input type="text" name="name" placeholder="ФИО" required maxlength="100" id="feeding-input">
+        <button type="submit" id="feeding-button">Отметить кормление</button>
+      </form>
+      <div class="notice" role="status" id="feeding-notice" hidden></div>
+    </section>
+  </main>
+
+  <script>
+    // Сообщения, показанные внутри конкретного слота (например, отказ при повторной записи).
+    const notices = {};
+
+    function el(tag, props = {}, children = []) {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    }
+
+    function renderSlot(s) {
+      const li = el('li', { className: 'slot' + (s.booked_by ? ' booked' : '') }, [
+        el('div', { className: 'slot-head' }, [
+          el('span', { className: 'slot-time', textContent: s.slot_time }),
+          el('span', { className: 'slot-label', textContent: s.booked_by ? 'Занято' : 'Свободно' }),
+        ]),
+      ]);
+
+      if (s.booked_by) {
+        li.append(el('div', { className: 'slot-name', textContent: s.booked_by }));
+      }
+
+      if (!s.booked_by) {
+        const input = el('input', { type: 'text', name: 'name', placeholder: 'ФИО', required: true, maxLength: 100 });
+        const button = el('button', { type: 'submit', textContent: 'Записаться' });
+        const form = el('form', {}, [input, button]);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          book(s.slot_time, input.value, button);
+        });
+        li.append(form);
+      }
+
+      if (notices[s.slot_time]) {
+        li.append(el('div', { className: 'notice', role: 'status', textContent: notices[s.slot_time] }));
+      }
+      return li;
+    }
+
+    function render(slots) {
+      document.getElementById('slots').replaceChildren(...slots.map(renderSlot));
+    }
+
+    let currentSlots = [];
+
+    async function load() {
+      try {
+        const res = await fetch('/api/slots');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const { date, slots } = await res.json();
+
+        const [y, m, d] = date.split('-').map(Number);
+        document.getElementById('date').textContent =
+          new Date(y, m - 1, d).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+        currentSlots = slots;
+        render(currentSlots);
+      } catch (e) {
+        const err = document.getElementById('error');
+        err.textContent = 'Не удалось загрузить слоты: ' + e.message;
+        err.hidden = false;
+      }
+    }
+
+    async function book(time, rawName, button) {
+      const name = rawName.trim();
+      for (const k of Object.keys(notices)) delete notices[k];
+      if (!name) {
+        notices[time] = 'Введите ФИО.';
+        render(currentSlots);
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const res = await fetch('/api/slots/' + time + '/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) notices[time] = data.error || 'Не удалось записаться.';
+      } catch {
+        notices[time] = 'Нет связи с сервером. Попробуйте ещё раз.';
+      }
+      // Показываем актуальное состояние с сервера (в т. ч. кто занял слот при конфликте).
+      await load();
+    }
+
+    load();
+
+    // --- Карточка «Последнее кормление» ---
+    const feedingLast = document.getElementById('feeding-last');
+    const feedingForm = document.getElementById('feeding-form');
+    const feedingInput = document.getElementById('feeding-input');
+    const feedingButton = document.getElementById('feeding-button');
+    const feedingNotice = document.getElementById('feeding-notice');
+
+    function showFeedingNotice(text) {
+      feedingNotice.textContent = text || '';
+      feedingNotice.hidden = !text;
+    }
+
+    function renderFeeding(feeding) {
+      if (!feeding) {
+        feedingLast.replaceChildren(el('span', { className: 'feeding-empty', textContent: 'Кормлений пока не было.' }));
+        return;
+      }
+      const when = new Date(feeding.fed_at).toLocaleString('ru-RU', {
+        day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+      });
+      feedingLast.replaceChildren(
+        when + ' — ',
+        el('span', { className: 'feeding-name', textContent: feeding.employee_name }),
+      );
+    }
+
+    async function loadFeeding() {
+      try {
+        const res = await fetch('/api/feeding');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        renderFeeding((await res.json()).feeding);
+      } catch (e) {
+        feedingLast.textContent = 'Не удалось загрузить: ' + e.message;
+      }
+    }
+
+    feedingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = feedingInput.value.trim();
+      if (!name) {
+        showFeedingNotice('Введите ФИО.');
+        return;
+      }
+      showFeedingNotice('');
+      feedingButton.disabled = true;
+      try {
+        const res = await fetch('/api/feeding', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showFeedingNotice(data.error || 'Не удалось отметить кормление.');
+        } else {
+          feedingInput.value = '';
+          renderFeeding(data.feeding);
+        }
+      } catch {
+        showFeedingNotice('Нет связи с сервером. Попробуйте ещё раз.');
+      } finally {
+        feedingButton.disabled = false;
+      }
+    });
+
+    loadFeeding();
+  </script>
+</body>
+</html>
