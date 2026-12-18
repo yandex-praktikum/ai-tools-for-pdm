@@ -1,0 +1,6 @@
+{
+  "name": "boris-walks",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=24" }
+}

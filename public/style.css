@@ -1,0 +1,87 @@
+* {box-sizing:border-box}
+body {margin:0 auto;padding:0 24px 40px;max-width:1120px;background:#faf9f5;color:#28241f;font:16px "Segoe UI",Arial,sans-serif}
+header, strong, .date, .title, .row {display:flex;align-items:center}
+header,.title {justify-content:space-between}
+header {height:86px}
+header strong {font-size:24px;letter-spacing:-1px;gap:10px}
+header strong svg {width:39px;background:#ffca50;border-radius:14px;padding:4px;fill:currentColor}
+.date {gap:9px;font-weight:600}
+.date svg {width:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.banner {position:relative;isolation:isolate;border-radius:28px;background:#ffda78;padding:33px 4%;overflow:hidden}
+.banner img {position:absolute;right:0;bottom:0;height:100%;max-width:51%;object-fit:contain;object-position:right bottom;z-index:-1}
+h1,h2,p {margin:0}
+h1 {font:bold clamp(38px,5vw,58px)/1.02 Arial,sans-serif;letter-spacing:-.05em}
+.banner p {font-size:18px;margin-top:16px}
+.columns {display:grid;grid-template-columns:1.8fr 1fr;gap:22px;margin-top:24px;align-items:start}
+.card,dialog {background:white;border:1px solid #eae6de;border-radius:24px;padding:27px 30px;box-shadow:0 3px 6px #4e391006;min-width:0}
+h2 {font-size:24px;letter-spacing:-.8px;line-height:1.2}
+.title {margin-bottom:13px}
+#count {font-size:14px;background:#f6f5f0;padding:6px 12px;border-radius:18px;color:#625f56;font-weight:600}
+.row {min-height:72px;gap:7%;border-top:1px solid #efede8}
+.row:first-child {border:0}
+.walks {padding-bottom:13px}
+.row b {font-size:22px;font-variant-numeric:tabular-nums}
+.row span {color:#287453;font-size:15px;display:flex;align-items:center;gap:8px;font-weight:500}
+.row span:before {content:'';width:9px;height:9px;background:#48ac79;border-radius:50%}
+.booked span {color:#756e64}
+.booked span:before {background:#aca79e}
+.row strong {text-align:right;font-size:16px}
+.row strong,.row button {margin-left:auto}
+button,input {font:inherit;border-radius:13px;padding:13px 20px}
+button {border:none;background:#ffcc50;color:#28241f;font-weight:600;cursor:pointer}
+button:hover {background:#ffbc26}
+button:active {transform:translateY(1px)}
+button:disabled {opacity:.55}
+.row button {font-size:15px;padding:10px 22px}
+.food {text-align:center;overflow-wrap:anywhere}
+.bowl {width:155px;margin:26px auto 13px}
+#feeding b {font-size:20px}
+#feeding p {margin:5px 0 25px;color:#706b63}
+#feed {width:100%;background:#fff;border:1.5px solid #d6d1c8}
+#feed:hover,.close:hover {background:#fff5da}
+dialog {width:min(410px,94%);color:inherit}
+dialog::backdrop {background:#211b1559}
+.close {position:absolute;right:10px;top:10px;background:white;font-size:25px;padding:4px 12px}
+label {display:block;margin:22px 0 8px}
+input {width:100%;border:1px solid #bcb8b2}
+form button[type=submit] {width:100%;margin-top:20px}
+#error {color:#a12716;margin-top:5px}
+#notice:not(:empty) {padding:14px 18px;background:#def4e5;border-radius:14px;margin-top:18px}
+#notice.conflict:not(:empty) {background:#ffe5d9}
+strong {overflow-wrap:anywhere;min-width:0}
+@media(max-width:940px){
+  .card {padding:22px 18px}
+  .row {gap:4%}
+  h2 {font-size:21px}
+}
+@media(max-width:780px){
+  .columns {grid-template-columns:1fr;gap:16px;margin-top:16px}
+  .banner p {font-size:16px;max-width:46%}
+  .food {padding:22px}
+  .bowl {margin:12px auto 0}
+}
+@media(max-width:590px){
+  body {padding:0 12px 26px}
+  header {height:68px}
+  header strong {font-size:19px;gap:6px}
+  header strong svg {width:32px;border-radius:11px}
+  .date {font-size:13px;gap:5px}
+  .date svg {width:16px}
+  .banner {border-radius:20px;padding:20px 16px 0;height:190px}
+  .banner img {max-width:min(75%,280px);right:max(-10%,-34px);height:auto}
+  .banner p {max-width:43%;font-size:14px;margin-top:10px}
+  h1 {font-size:clamp(29px,8vw,36px)}
+  .walks {padding:19px 14px 6px}
+  .title {margin-bottom:5px}
+  .title h2 {font-size:19px}
+  #count {font-size:12px;padding:5px 7px}
+  .row {min-height:64px;gap:3%}
+  .row b {font-size:18px}
+  .row span,.row strong {font-size:13px;gap:4px}
+  .row button {font-size:14px;padding:11px 13px}
+}
+@media(max-width:370px){
+  .date svg {display:none}
+  .title {flex-wrap:wrap;gap:5px}
+  .row button {padding:11px 8px}
+}
